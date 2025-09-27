@@ -1,0 +1,2443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FaceTrack AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1a237e; /* Deep indigo */
+            --primary-dark: #0d1440;
+            --primary-light: #534bae;
+            --secondary: #00b0ff; /* Bright blue */
+            --secondary-dark: #0081cb;
+            --accent: #00c853; /* Professional green */
+            --accent-dark: #009624;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #757575;
+            --light-gray: #f5f5f5;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --border-radius: 10px;
+            --box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+            --card-gradient: linear-gradient(135deg, #ffffff 0%, #f8fdff 100%);
+            --header-gradient: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+            --sidebar-width: 280px;
+            --header-height: 70px;
+        }
+
+        /* Base styles (Mobile-first) */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            font-size: 16px; /* Base for rem units */
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column; /* Stacks layout on mobile */
+            min-height: 100vh;
+        }
+
+        /* Mobile-friendly Sidebar */
+        .sidebar {
+            width: 100%;
+            height: auto;
+            position: fixed;
+            top: 0;
+            left: -100%; /* Initially hide off-screen */
+            z-index: 100;
+            background: var(--header-gradient);
+            color: white;
+            transition: left 0.3s ease;
+            box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar.open {
+            left: 0; /* Slide in when open */
+        }
+        
+        .sidebar-header {
+            padding: 1.5rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            text-align: center;
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #ffffff, #e0f7fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-header .subtitle {
+            color: #e3f2fd;
+            font-size: 0.75rem;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+
+        .menu-item {
+            padding: 1rem 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            transition: var(--transition);
+            border-left: 4px solid transparent;
+            margin: 0.2rem 0.5rem;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateX(5px);
+        }
+
+        .menu-item.active {
+            background: rgba(255, 255, 255, 0.12);
+            border-left-color: var(--secondary);
+            color: var(--secondary);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .menu-item i {
+            font-size: 1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .menu-item span {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .menu-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.15);
+            margin: 1rem 1rem;
+        }
+
+        /* Hamburger Menu Icon */
+        .menu-toggle {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 110;
+            display: block; /* Shown on mobile */
+            cursor: pointer;
+            width: 44px;
+            height: 44px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--box-shadow);
+        }
+        
+        .menu-toggle i {
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .menu-toggle.active i {
+            transform: rotate(90deg);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 1.2rem;
+            min-height: 100vh;
+            background: #f5f7fa;
+            transition: var(--transition);
+            margin-top: 5rem; /* Space for the top header on mobile */
+        }
+
+        .content-header {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .content-title {
+            font-size: 1.8rem;
+            color: var(--primary);
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: white;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            box-shadow: var(--box-shadow);
+            width: 100%;
+            justify-content: center;
+        }
+        
+        /* General components */
+        h2 {
+            font-size: 1.15rem;
+        }
+        
+        /* UPDATED: Changed card-grid to a flex column layout */
+        .card-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .admin-stats {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-bottom:18PX ;
+        }
+        
+        .form-row {
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .btn {
+            font-size: 0.9rem;
+            padding: 0.8rem 1.5rem;
+        }
+        
+        .button-group .btn {
+            min-width: unset;
+        }
+        .welcome-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 4rem 2rem;
+            height: 65vh;
+        }
+
+        .welcome-logo {
+            font-size: 4rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .welcome-title {
+            font-size: 2.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+
+        .welcome-subtitle {
+            font-size: 1.4rem;
+            color: var(--gray);
+            margin-bottom: 2.5rem;
+            max-width: 700px;
+            line-height: 1.6;
+        }
+
+        /* .scanner-image {
+            max-width: 600px;
+            width: 100%;
+            height: auto;
+            margin: 2rem 0;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            background: linear-gradient(135deg, #e3f2fd, #f3e5f5);
+            padding: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        } */
+/* 
+        .scanner-image i {
+            font-size: 8rem;
+            color: var(--primary);
+            opacity: 0.7;
+        } */
+
+
+        .feature-highlights {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 2.3rem;
+            max-width: 900px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 1.8rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            flex: 1;
+            min-width: 250px;
+            max-width: 280px;
+            text-align: center;
+            transition: var(--transition);
+            border-top: 4px solid var(--secondary);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+        }
+
+        .feature-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            color: var(--primary);
+        }
+
+        .feature-desc {
+            font-size: 0.9rem;
+            color: var(--gray);
+            line-height: 1.5;
+        }
+        /* Media Queries for Tablet & Desktop */
+        @media (min-width: 768px) {
+            .app-container {
+                flex-direction: row; /* Switches to side-by-side layout */
+            }
+
+            .menu-toggle {
+                display: none; /* Hide hamburger menu on larger screens */
+            }
+
+            .sidebar {
+                position: fixed;
+                width: 250px;
+                height: 100vh;
+                left: 0; /* Always visible on desktop */
+                transition: none; /* No transition needed */
+            }
+
+            .main-content {
+                margin-left: 250px; /* Offset for fixed sidebar */
+                padding: 1.5rem;
+                margin-top: 0;
+            }
+
+            .content-header {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 2rem;
+                padding-bottom: 1.5rem;
+            }
+
+            .content-title {
+                font-size: 2rem;
+                margin-bottom: 0;
+            }
+
+            .user-info {
+                width: auto;
+            }
+            
+            .admin-stats {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 2rem;
+            }
+
+            h2 {
+                font-size: 1.25rem;
+            }
+            
+            .form-row {
+                flex-direction: row;
+                gap: 1rem;
+            }
+
+            .button-group .btn {
+                flex: 1 0 calc(50% - 0.8rem);
+                min-width: calc(50% - 0.8rem);
+            }
+        }
+        
+        /* Media Queries for Large Desktops */
+        @media (min-width: 1024px) {
+            .sidebar {
+                width: var(--sidebar-width);
+            }
+
+            .main-content {
+                margin-left: var(--sidebar-width);
+                padding: 2rem;
+            }
+        }
+        
+        /* Card & UI components */
+        .card {
+            background: var(--card-gradient);
+            border-radius: var(--border-radius);
+            padding: 1.8rem;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            border: 1px solid #e0e4e9;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--secondary);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            /* cursor: pointer; REMOVED */
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #e0e4e9;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            margin-bottom: 0;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            font-weight: 600;
+        }
+
+        h2 i {
+            font-size: 1.2rem;
+            color: var(--secondary);
+        }
+        
+        /* UPDATED: Card content is now always visible */
+        .card-content {
+           /* No special styles needed to show it */
+        }
+
+        /* REMOVED .card.active .card-content rule */
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--primary);
+            font-size: 0.95rem;
+        }
+
+        input[type="text"], input[type="date"], input[type="password"], select, textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid #d1d8e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+            background: #ffffff;
+            color: var(--primary);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        input[type="text"]:focus, input[type="date"]:focus, input[type="password"]:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(0, 176, 255, 0.15);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            padding: 1rem 1.8rem;
+            font-size: 1rem;
+            font-weight: 500;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            margin-right: 0.7rem;
+            margin-bottom: 0.7rem;
+            min-width: 44px;
+            min-height: 44px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary), var(--secondary-dark));
+            color: white;
+            box-shadow: 0 4px 10px rgba(0, 176, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--secondary-dark), #006db3);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0, 176, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: white;
+            box-shadow: 0 4px 10px rgba(0, 200, 83, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, var(--accent-dark), #007a33);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0, 200, 83, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #d32f2f);
+            color: white;
+            box-shadow: 0 4px 10px rgba(244, 67, 54, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #d32f2f, #b71c1c);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(244, 67, 54, 0.4);
+        }
+
+        .btn i {
+            font-size: 0.95rem;
+        }
+
+        .btn-sm {
+            padding: 0.8rem 1.2rem;
+            font-size: 0.9rem;
+        }
+
+        .output {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 1.2rem;
+            margin-top: 1.2rem;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #e9ecef;
+            background: #ffffff;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, var(--secondary), var(--primary-light));
+            color: white;
+            border-radius: 50%;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-right: 0.7rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .info-text {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .camera-container {
+            margin: 1.5rem 0;
+            position: relative;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            border: 1px solid #e0e4e9;
+            background: #f8f9fa;
+            padding: 1.5rem;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .camera-view {
+            width: 100%;
+            max-width: 640px;
+            border-radius: var(--border-radius);
+            display: none;
+            background: #000;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .recognition-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .recognition-result {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 0.7rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            display: none;
+        }
+
+        .untrained-person {
+            background-color: #ffffff;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 1.2rem;
+            border: 1px solid #e9ecef;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+        }
+
+        .untrained-person:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .untrained-images {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 0.8rem;
+        }
+
+        .untrained-image {
+            width: 90px;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            transition: var(--transition);
+        }
+
+        .untrained-image:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+        }
+
+        .employee-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: var(--box-shadow);
+            border-left: 5px solid var(--secondary);
+            transition: var(--transition);
+        }
+
+        .employee-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .employee-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .employee-info-item {
+            flex: 1 0 calc(50% - 1rem);
+            min-width: calc(50% - 1rem);
+        }
+
+        .employee-info-label {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-bottom: 0.3rem;
+            font-weight: 500;
+        }
+
+        .employee-info-value {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--primary);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .status-present {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            color: #2e7d32;
+        }
+
+        .status-late {
+            background: linear-gradient(135deg, #fff8e1, #ffecb3);
+            color: #f57f17;
+        }
+
+        .status-unknown {
+            background: linear-gradient(135deg, #ffebee, #ffcdd2);
+            color: #c62828;
+        }
+
+        .confidence-indicator {
+            margin-top: 1.2rem;
+            font-size: 0.9rem;
+        }
+
+        .confidence-bar {
+            height: 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            margin-top: 0.7rem;
+            overflow: hidden;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.2rem;
+            font-size: 0.9rem;
+            box-shadow: var(--box-shadow);
+            background: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+
+        .report-table th, .report-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .report-table th {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+
+        .report-table tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .captured-photos-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 1.2rem;
+        }
+
+        .captured-photo {
+            position: relative;
+            width: 90px;
+            height: 90px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 3px solid var(--secondary);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+            transition: var(--transition);
+        }
+
+        .captured-photo:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .captured-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .remove-photo {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--danger);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: var(--transition);
+        }
+
+        .remove-photo:hover {
+            transform: scale(1.1);
+        }
+
+        .loading-spinner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            color: var(--secondary);
+        }
+
+        .loading-spinner i {
+            margin-right: 0.7rem;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .info-message {
+            background: #e3f2fd;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            color: var(--primary);
+            text-align: center;
+            margin: 1.2rem 0;
+            border-left: 5px solid var(--secondary);
+            box-shadow: var(--box-shadow);
+        }
+
+        .error-message {
+            background: #ffebee;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            color: #c62828;
+            text-align: center;
+            margin: 1.2rem 0;
+            border-left: 5px solid var(--danger);
+            box-shadow: var(--box-shadow);
+        }
+
+        .success-message {
+            background: #e8f5e9;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            color: #2e7d32;
+            text-align: center;
+            margin: 1.2rem 0;
+            border-left: 5px solid var(--accent);
+            box-shadow: var(--box-shadow);
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            color: var(--primary);
+            margin: 2rem 0 1.2rem;
+            padding-bottom: 0.7rem;
+            border-bottom: 2px solid #e9ecef;
+            font-weight: 600;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 1.2rem;
+        }
+
+        .button-group .btn {
+            flex: 1 0 calc(50% - 0.8rem);
+            min-width: calc(50% - 0.8rem);
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .form-row .form-group {
+            flex: 1 1 100%;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--box-shadow);
+            text-align: center;
+            border-top: 5px solid var(--secondary);
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0.5rem 0;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+            font-weight: 500;
+        }
+        
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="menu-toggle" id="menu-toggle">
+        <i class="fas fa-bars"></i>
+    </div>
+
+    <div class="app-container">
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h1>FaceTrack AI</h1>
+                <p class="subtitle">Face Recognition System</p>
+            </div>
+            
+            <div class="sidebar-menu">
+                <div class="menu-item active" data-tab="welcome-tab">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="menu-item" data-tab="employee-tab">
+                    <i class="fas fa-users"></i>
+                    <span>Employee Management</span>
+                </div>
+                <div class="menu-item" data-tab="attendance-tab">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Attendance Tracking</span>
+                </div>
+                <div class="menu-item" data-tab="recognition-tab">
+                    <i class="fas fa-camera"></i>
+                    <span>Face Recognition</span>
+                </div>
+                <div class="menu-item" data-tab="admin-tab">
+                    <i class="fas fa-cog"></i>
+                    <span>Admin Panel</span>
+                </div>
+                <div class="menu-divider"></div>
+                <div class="menu-item" data-tab="settings-tab">
+                    <i class="fas fa-sliders-h"></i>
+                    <span>System Settings</span>
+                </div>
+                <div class="menu-item" id="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="content-header">
+                <h1 id="content-title"></h1>
+                <div class="user-info">
+                    <div class="user-avatar"></div>
+                    
+                </div>
+            </div>
+
+             <div id="welcome-tab" class="tab-content active">
+                <div class="welcome-screen">
+                    <div class="welcome-logo">
+                        <!-- <i class="fas fa-user-check"></i> -->
+                    </div>
+                    <h1 class="welcome-title">Welcome to FaceTrack AI</h1>
+                    <p class="welcome-subtitle">Advanced biometric attendance tracking with state-of-the-art facial recognition technology for seamless workforce management.</p>
+                    
+                    <!-- <div class="scanner-image">
+                        <i class="fas fa-fingerprint"></i>
+                    </div> -->
+                    
+                    <div class="feature-highlights">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <h3 class="feature-title">Employee Management</h3>
+                            <p class="feature-desc">Efficiently register and manage employee profiles with integrated facial data.</p>
+                        </div>
+                        
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <h3 class="feature-title">Attendance Tracking</h3>
+                            <p class="feature-desc">Automated attendance recording with detailed reports and analytics.</p>
+                        </div>
+                        
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-camera"></i>
+                            </div>
+                            <h3 class="feature-title">Face Recognition</h3>
+                            <p class="feature-desc">High-accuracy facial recognition with real-time processing capabilities.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="employee-tab" class="tab-content">
+                <div class="card-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><span class="step-number">1</span> <i class="fas fa-user-plus"></i> Register Employee</h2>
+                        </div>
+                        <div class="card-content">
+                            <div class="form-group">
+                                <label for="employee-id">Employee ID</label>
+                                <input type="text" id="employee-id" placeholder="Enter employee ID" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="employee-name">Full Name</label>
+                                <input type="text" id="employee-name" placeholder="Enter full name" required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="employee-domain">Domain</label>
+                                    <input type="text" id="employee-domain" placeholder="Domain/team" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="employee-department">Department</label>
+                                    <input type="text" id="employee-department" placeholder="Department">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="employee-position">Position</label>
+                                <input type="text" id="employee-position" placeholder="Position">
+                            </div>
+                            <button class="btn btn-primary" onclick="registerEmployee()">
+                                <i class="fas fa-save"></i> Register
+                            </button>
+                            <div class="output" id="register-output">Registration results will appear here...</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><span class="step-number">2</span> <i class="fas fa-id-card"></i> Link Face</h2>
+                        </div>
+                        <div class="card-content">
+                            <div class="form-group">
+                                <label for="link-employee-id">Employee ID</label>
+                                <input type="text" id="link-employee-id" placeholder="Enter employee ID" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="link-embedding-name">Face Embedding Name</label>
+                                <input type="text" id="link-embedding-name" placeholder="Face embedding name" required>
+                            </div>
+                            <button class="btn btn-primary" onclick="linkFaceToEmployee()">
+                                <i class="fas fa-link"></i> Link Face
+                            </button>
+                            <div class="output" id="link-output">Linking results will appear here...</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><span class="step-number">3</span> <i class="fas fa-users"></i> Employee List</h2>
+                        </div>
+                        <div class="card-content">
+                            <button class="btn btn-primary" onclick="loadEmployeeList()">
+                                <i class="fas fa-sync-alt"></i> Refresh List
+                            </button>
+                            <div id="employee-list-container" style="margin-top: 1.5rem;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="attendance-tab" class="tab-content">
+                <div class="card-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><span class="step-number">1</span> <i class="fas fa-calendar-alt"></i> Attendance Report</h2>
+                        </div>
+                        <div class="card-content">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="report-from">From Date</label>
+                                    <input type="date" id="report-from">
+                                </div>
+                                <div class="form-group">
+                                    <label for="report-to">To Date</label>
+                                    <input type="date" id="report-to">
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" onclick="generateAttendanceReport()">
+                                <i class="fas fa-chart-bar"></i> Generate Report
+                            </button>
+                            <div id="attendance-report-container" style="margin-top: 1.5rem;"></div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><span class="step-number">2</span> <i class="fas fa-user-clock"></i> Employee Details</h2>
+                        </div>
+                        <div class="card-content">
+                            <div class="form-group">
+                                <label for="searchName">Employee Name</label>
+                                <input type="text" id="searchName" placeholder="Enter employee name">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="startDate">Start Date</label>
+                                    <input type="date" id="startDate">
+                                </div>
+                                <div class="form-group">
+                                    <label for="endDate">End Date</label>
+                                    <input type="date" id="endDate">
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" onclick="fetchEmployeeDetails()">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                            <div id="attendance-details-container" style="margin-top: 1.5rem;">
+                                <table id="detailsTable" class="report-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Check-in</th>
+                                            <th>Check-out</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="recognition-tab" class="tab-content">
+                <div class="card-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><span class="step-number">1</span> <i class="fas fa-user-plus"></i> Create Dataset</h2>
+                        </div>
+                        <div class="card-content">
+                            <div class="form-group">
+                                <label for="ds-name">Person Name</label>
+                                <input type="text" id="ds-name" placeholder="Enter full name" required>
+                            </div>
+                            
+                            <div class="camera-container">
+                                <button id="start-camera-btn" class="btn btn-primary">
+                                    <i class="fas fa-camera"></i> Open Camera
+                                </button>
+                                <video id="camera-view" class="camera-view" autoplay playsinline></video>
+                                <canvas id="camera-canvas" style="display:none;"></canvas>
+                                <div id="enrollment-buttons" style="display: none; margin-top: 1rem;">
+                                    <div class="button-group">
+                                        <button id="capture-btn" class="btn btn-primary">
+                                            <i class="fas fa-camera"></i> Capture
+                                        </button>
+                                        <button id="save-btn" class="btn btn-primary">
+                                            <i class="fas fa-save"></i> Save
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="captured-photos-container" class="captured-photos-container"></div>
+                            </div>
+                            
+                            <div class="output" id="ds-out">Output will appear here...</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><span class="step-number">2</span> <i class="fas fa-user-check"></i> Enroll Persons</h2>
+                        </div>
+                        <div class="card-content">
+                            <p class="info-text">
+                                Automatically find persons in your dataset who haven't been trained yet.
+                            </p>
+                            <button class="btn btn-primary" onclick="findUntrainedPersons()">
+                                <i class="fas fa-search"></i> Find Untrained Persons
+                            </button>
+                            <div id="untrained-persons-container" style="margin-top: 1.5rem;"></div>
+                            <div class="output" id="en-out">Enrollment results will appear here...</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><span class="step-number">3</span> <i class="fas fa-search"></i> Real-time Recognition</h2>
+                        </div>
+                        <div class="card-content">
+                            <div class="camera-container">
+                                <button id="start-recognition-btn" class="btn btn-primary">
+                                    <i class="fas fa-camera"></i> Start Recognition
+                                </button>
+                                <video id="recognition-view" class="camera-view" autoplay playsinline></video>
+                                <canvas id="recognition-canvas" style="display:none;"></canvas>
+                                <div class="recognition-overlay" id="recognition-overlay"></div>
+                                <div style="margin-top: 1rem;">
+                                    <button id="stop-recognition-btn" class="btn btn-secondary" style="display: none;">
+                                        <i class="fas fa-stop"></i> Stop
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="recognition-results-container" style="margin-top: 1.5rem;"></div>
+                            <div class="output" id="rec-out">Recognition results will appear here...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="admin-tab" class="tab-content">
+                <div class="admin-stats">
+                    <div class="stat-card">
+                        <i class="fas fa-users fa-2x" style="color: var(--secondary);"></i>
+                        <div class="stat-value" id="total-employees">0</div>
+                        <div class="stat-label">Total Employees</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-user-check fa-2x" style="color: var(--accent);"></i>
+                        <div class="stat-value" id="present-today">0</div>
+                        <div class="stat-label">Present Today</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-user-times fa-2x" style="color: var(--danger);"></i>
+                        <div class="stat-value" id="absent-today">0</div>
+                        <div class="stat-label">Absent Today</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-clock fa-2x" style="color: var(--warning);"></i>
+                        <div class="stat-value" id="late-today">0</div>
+                        <div class="stat-label">Late Today</div>
+                    </div>
+                </div>
+
+                <div class="card-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-database"></i> System Status</h2>
+                        </div>
+                        <div class="card-content">
+                            <div class="form-group">
+                                <label>Face Recognition Model</label>
+                                <div class="status-badge status-present">Active</div>
+                            </div>
+                            <div class="form-group">
+                                <label>Database Connection</label>
+                                <div class="status-badge status-present">Connected</div>
+                            </div>
+                            <div class="form-group">
+                                <label>Camera Status</label>
+                                <div class="status-badge status-present">Available</div>
+                            </div>
+                            <div class="form-group">
+                                <label>Last System Check</label>
+                                <div id="last-system-check">Just now</div>
+                            </div>
+                            <button class="btn btn-primary" onclick="runSystemCheck()">
+                                <i class="fas fa-sync-alt"></i> Run System Check
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-user-shield"></i> User Management</h2>
+                        </div>
+                        <div class="card-content">
+                            <div class="form-group">
+                                <label for="admin-username">Username</label>
+                                <input type="text" id="admin-username" placeholder="Enter username">
+                            </div>
+                            <div class="form-group">
+                                <label for="admin-password">Password</label>
+                                <input type="password" id="admin-password" placeholder="Enter password">
+                            </div>
+                            <div class="form-group">
+                                <label for="admin-role">Role</label>
+                                <select id="admin-role">
+                                    <option value="admin">Administrator</option>
+                                    <option value="manager">Manager</option>
+                                    <option value="viewer">Viewer</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" onclick="addAdminUser()">
+                                <i class="fas fa-plus"></i> Add User
+                            </button>
+                            <div class="output" id="admin-user-output">User management results will appear here...</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-history"></i> System Logs</h2>
+                        </div>
+                        <div class="card-content">
+                            <div class="form-group">
+                                <label for="log-level">Log Level</label>
+                                <select id="log-level">
+                                    <option value="all">All</option>
+                                    <option value="error">Errors Only</option>
+                                    <option value="warning">Warnings & Errors</option>
+                                    <option value="info">Info, Warnings & Errors</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" onclick="loadSystemLogs()">
+                                <i class="fas fa-search"></i> Load Logs
+                            </button>
+                            <div class="output" id="system-logs" style="max-height: 300px;">System logs will appear here...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="settings-tab" class="tab-content">
+                <div class="card-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-cog"></i> Recognition Settings</h2>
+                        </div>
+                        <div class="card-content">
+                            <div class="form-group">
+                                <label for="confidence-threshold">Confidence Threshold</label>
+                                <input type="range" id="confidence-threshold" min="0.1" max="1.0" step="0.05" value="0.6">
+                                <div id="threshold-value">0.6</div>
+                            </div>
+                            <div class="form-group">
+                                <label for="max-faces">Maximum Faces to Detect</label>
+                                <input type="number" id="max-faces" min="1" max="10" value="5">
+                            </div>
+                            <div class="form-group">
+                                <label for="camera-resolution">Camera Resolution</label>
+                                <select id="camera-resolution">
+                                    <option value="low">Low (640x480)</option>
+                                    <option value="medium" selected>Medium (1280x720)</option>
+                                    <option value="high">High (1920x1080)</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" onclick="saveRecognitionSettings()">
+                                <i class="fas fa-save"></i> Save Settings
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-bell"></i> Notification Settings</h2>
+                        </div>
+                        <div class="card-content">
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="email-notifications" checked> Email Notifications
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="push-notifications"> Push Notifications
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label for="notification-email">Notification Email</label>
+                                <input type="text" id="notification-email" placeholder="admin@company.com">
+                            </div>
+                            <div class="form-group">
+                                <label for="late-threshold">Late Threshold (minutes)</label>
+                                <input type="number" id="late-threshold" min="1" max="60" value="15">
+                            </div>
+                            <button class="btn btn-primary" onclick="saveNotificationSettings()">
+                                <i class="fas fa-save"></i> Save Settings
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-download"></i> Data Management</h2>
+                        </div>
+                        <div class="card-content">
+                            <div class="form-group">
+                                <label for="backup-frequency">Backup Frequency</label>
+                                <select id="backup-frequency">
+                                    <option value="daily">Daily</option>
+                                    <option value="weekly" selected>Weekly</option>
+                                    <option value="monthly">Monthly</option>
+                                </select>
+                            </div>
+                            <div class="button-group">
+                                <button class="btn btn-primary" onclick="createBackup()">
+                                    <i class="fas fa-download"></i> Create Backup
+                                </button>
+                                <button class="btn btn-secondary" onclick="restoreBackup()">
+                                    <i class="fas fa-upload"></i> Restore Backup
+                                </button>
+                            </div>
+                            <div class="form-group">
+                                <label for="data-retention">Data Retention (months)</label>
+                                <input type="number" id="data-retention" min="1" max="36" value="12">
+                            </div>
+                            <button class="btn btn-danger" onclick="purgeOldData()">
+                                <i class="fas fa-trash"></i> Purge Old Data
+                            </button>
+                            <div class="output" id="data-management-output">Data management results will appear here...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching
+        const sidebar = document.getElementById('sidebar');
+        const menuToggle = document.getElementById('menu-toggle');
+
+        menuToggle.addEventListener('click', function() {
+            sidebar.classList.toggle('open');
+            menuToggle.classList.toggle('active');
+        });
+
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', function() {
+                if (this.id === 'logout-btn') {
+                    logout();
+                    return;
+                }
+                
+                const tabId = this.getAttribute('data-tab');
+                switchTab(tabId);
+                
+                // Close sidebar on mobile after selection
+                if (window.innerWidth < 768) {
+                    sidebar.classList.remove('open');
+                    menuToggle.classList.remove('active');
+                }
+            });
+        });
+
+        function switchTab(tabId) {
+            // Update active menu item
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`.menu-item[data-tab="${tabId}"]`).classList.add('active');
+            
+            // Update active tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabId).classList.add('active');
+            
+            // Update content title
+            const titleMap = {
+                'welcome-tab': 'Dashboard',
+                'employee-tab': 'Employee Management',
+                'attendance-tab': 'Attendance Tracking',
+                'recognition-tab': 'Face Recognition',
+                'admin-tab': 'Admin Panel',
+                'settings-tab': 'System Settings'
+            };
+            document.getElementById('content-title').textContent = titleMap[tabId] || 'FaceTrack AI';
+            
+            // Load data for the tab if needed
+            if (tabId === 'employee-tab') {
+                loadEmployeeList();
+            } else if (tabId === 'admin-tab') {
+                loadAdminStats();
+            }
+        }
+
+        // REMOVED toggleCard function as it's no longer needed
+
+        // Initialize date fields for attendance report
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            const firstDayOfMonth = new Date();
+            firstDayOfMonth.setDate(1);
+            const firstDayStr = firstDayOfMonth.toISOString().split('T')[0];
+            
+            document.getElementById('report-from').value = firstDayStr;
+            document.getElementById('report-to').value = today;
+            
+            // Set min date to first day of current month for employee details
+            document.getElementById('startDate').value = firstDayStr;
+            document.getElementById('endDate').value = today;
+            
+            // Set up confidence threshold slider
+            const thresholdSlider = document.getElementById('confidence-threshold');
+            const thresholdValue = document.getElementById('threshold-value');
+            thresholdSlider.addEventListener('input', function() {
+                thresholdValue.textContent = this.value;
+            });
+            
+            // Show welcome tab by default
+            switchTab('welcome-tab');
+        });
+
+        // ---------- Employee Management ----------
+        async function registerEmployee() {
+            const employeeId = document.getElementById('employee-id').value.trim();
+            const name = document.getElementById('employee-name').value.trim();
+            const domain = document.getElementById('employee-domain').value.trim();
+            const position = document.getElementById('employee-position').value.trim();
+            const department = document.getElementById('employee-department').value.trim();
+            const outEl = document.getElementById('register-output');
+
+            if (!employeeId || !name || !domain) {
+                outEl.textContent = "Employee ID, Name, and Domain are required fields";
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/employees/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        employee_id: employeeId,
+                        name: name,
+                        domain: domain,
+                        position: position,
+                        department: department
+                    })
+                });
+
+                const result = await response.json();
+                outEl.textContent = JSON.stringify(result, null, 2);
+
+                if (response.ok) {
+                    // Clear form on success
+                    document.getElementById('employee-id').value = '';
+                    document.getElementById('employee-name').value = '';
+                    document.getElementById('employee-domain').value = '';
+                    document.getElementById('employee-position').value = '';
+                    document.getElementById('employee-department').value = '';
+                    
+                    // Refresh employee list
+                    loadEmployeeList();
+                }
+            } catch (error) {
+                outEl.textContent = `Error: ${error.message}`;
+            }
+        }
+
+        async function linkFaceToEmployee() {
+            const employeeId = document.getElementById('link-employee-id').value.trim();
+            const embeddingName = document.getElementById('link-embedding-name').value.trim();
+            const outEl = document.getElementById('link-output');
+
+            if (!employeeId || !embeddingName) {
+                outEl.textContent = "Both Employee ID and Face Embedding Name are required";
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/employees/link-face', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        employee_id: employeeId,
+                        embedding_name: embeddingName
+                    })
+                });
+
+                const result = await response.json();
+                outEl.textContent = JSON.stringify(result, null, 2);
+
+                if (response.ok) {
+                    // Clear form on success
+                    document.getElementById('link-employee-id').value = '';
+                    document.getElementById('link-embedding-name').value = '';
+                    
+                    // Refresh employee list
+                    loadEmployeeList();
+                }
+            } catch (error) {
+                outEl.textContent = `Error: ${error.message}`;
+            }
+        }
+
+        async function loadEmployeeList() {
+            const container = document.getElementById('employee-list-container');
+            container.innerHTML = '<div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> Loading employees...</div>';
+
+            try {
+                const response = await fetch('/api/employees');
+                if (!response.ok) {
+                    throw new Error('Failed to fetch employees');
+                }
+
+                const employees = await response.json();
+                
+                if (employees.length === 0) {
+                    container.innerHTML = '<div class="info-message">No employees found</div>';
+                    return;
+                }
+
+                let html = '<div class="employee-list">';
+                employees.forEach(employee => {
+                    html += `
+                        <div class="employee-card">
+                            <div class="employee-info">
+                                <div class="employee-info-item">
+                                    <div class="employee-info-label">Employee ID</div>
+                                    <div class="employee-info-value">${employee.employee_id}</div>
+                                </div>
+                                <div class="employee-info-item">
+                                    <div class="employee-info-label">Name</div>
+                                    <div class="employee-info-value">${employee.name}</div>
+                                </div>
+                                <div class="employee-info-item">
+                                    <div class="employee-info-label">Domain</div>
+                                    <div class="employee-info-value">${employee.domain}</div>
+                                </div>
+                                <div class="employee-info-item">
+                                    <div class="employee-info-label">Position</div>
+                                    <div class="employee-info-value">${employee.position || 'N/A'}</div>
+                                </div>
+                                <div class="employee-info-item">
+                                    <div class="employee-info-label">Department</div>
+                                    <div class="employee-info-value">${employee.department || 'N/A'}</div>
+                                </div>
+                                <div class="employee-info-item">
+                                    <div class="employee-info-label">Registered</div>
+                                    <div class="employee-info-value">${new Date(employee.registered_date).toLocaleDateString()}</div>
+                                </div>
+                            </div>
+                            ${employee.face_embedding_id ? 
+                                `<span class="status-badge status-present">Face Registered</span>` : 
+                                `<span class="status-badge status-unknown">No Face Data</span>`}
+                        </div>
+                    `;
+                });
+                html += '</div>';
+
+                container.innerHTML = html;
+            } catch (error) {
+                container.innerHTML = `<div class="error-message">Error: ${error.message}</div>`;
+            }
+        }
+
+        // ---------- Attendance Tracking ----------
+        async function generateAttendanceReport() {
+            const fromDate = document.getElementById('report-from').value;
+            const toDate = document.getElementById('report-to').value;
+            const container = document.getElementById('attendance-report-container');
+            
+            container.innerHTML = '<div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> Generating report...</div>';
+
+            try {
+                let url = '/api/attendance/report';
+                if (fromDate) url += `?from=${fromDate}`;
+                if (toDate) {
+                    url += fromDate ? `&to=${toDate}` : `?to=${toDate}`;
+                }
+
+                const response = await fetch(url);
+                if (!response.ok) {
+                    throw new Error('Failed to generate report');
+                }
+
+                const report = await response.json();
+                
+                if (report.report.length === 0) {
+                    container.innerHTML = '<div class="info-message">No attendance records found for the selected period</div>';
+                    return;
+                }
+
+                let html = `
+                    <h3 class="section-title">Attendance Report: ${report.period}</h3>
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th>Employee ID</th>
+                                <th>Name</th>
+                                <th>Domain</th>
+                                <th>Present</th>
+                                <th>Late</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                report.report.forEach(entry => {
+                    html += `
+                            <tr>
+                                <td>${entry.employee_id}</td>
+                                <td>${entry.name}</td>
+                                <td>${entry.domain}</td>
+                                <td>${entry.days_present}</td>
+                                <td>${entry.days_late}</td>
+                            </tr>
+                    `;
+                });
+
+                html += `
+                        </tbody>
+                    </table>
+                `;
+
+                container.innerHTML = html;
+            } catch (error) {
+                container.innerHTML = `<div class="error-message">Error: ${error.message}</div>`;
+            }
+        }
+
+        function fetchEmployeeDetails() {
+            const name = document.getElementById('searchName').value.trim();
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            
+            if (!name) {
+                alert("Please enter an employee name");
+                return;
+            }
+
+            const container = document.getElementById('attendance-details-container');
+            const tableBody = document.querySelector('#detailsTable tbody');
+            container.innerHTML = '<div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> Loading details...</div>';
+
+            // Build URL with parameters
+            let url = `/api/attendance/detail?name=${encodeURIComponent(name)}`;
+            if (startDate) url += `&start_date=${startDate}`;
+            if (endDate) url += `&end_date=${endDate}`;
+
+            fetch(url)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Failed to fetch details');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.records && data.records.length > 0) {
+                        let html = '';
+                        data.records.forEach(record => {
+                            html += `
+                                <tr>
+                                    <td>${record.date}</td>
+                                    <td>${record.checkin || '-'}</td>
+                                    <td>${record.checkout || '-'}</td>
+                                    <td>${record.status || '-'}</td>
+                                </tr>
+                            `;
+                        });
+                        
+                        container.innerHTML = `
+                            <h3 class="section-title">Attendance Records for ${name}</h3>
+                            ${startDate || endDate ? 
+                            `<p>Date range: ${startDate || 'Start'} to ${endDate || 'End'}</p>` : ''}
+                            <table class="report-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Check-in</th>
+                                        <th>Check-out</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${html}
+                                </tbody>
+                            </table>
+                        `;
+                    } else {
+                        container.innerHTML = `
+                            <div class="info-message">
+                                No attendance records found for ${name}
+                                ${startDate || endDate ? `between ${startDate || 'start'} and ${endDate || 'end'}` : ''}
+                            </div>
+                        `;
+                    }
+                })
+                .catch(error => {
+                    container.innerHTML = `<div class="error-message">Error: ${error.message}</div>`;
+                    console.error('Error:', error);
+                });
+        }
+
+        // ---------- Face Recognition ----------
+        const startCameraBtn = document.getElementById('start-camera-btn');
+        const cameraView = document.getElementById('camera-view');
+        const cameraCanvas = document.getElementById('camera-canvas');
+        const captureBtn = document.getElementById('capture-btn');
+        const saveBtn = document.getElementById('save-btn');
+        const enrollmentButtons = document.getElementById('enrollment-buttons');
+        const capturedPhotosContainer = document.getElementById('captured-photos-container');
+        
+        let stream = null;
+        let capturedPhotos = [];
+
+        startCameraBtn.addEventListener('click', async () => {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 },
+                        facingMode: 'user' 
+                    }, 
+                    audio: false 
+                });
+                cameraView.srcObject = stream;
+                cameraView.style.display = 'block';
+                startCameraBtn.style.display = 'none';
+                enrollmentButtons.style.display = 'block';
+            } catch (err) {
+                console.error("Error accessing camera:", err);
+                alert("Could not access the camera. Please make sure you've granted camera permissions.");
+            }
+        });
+
+        captureBtn.addEventListener('click', () => {
+            const name = document.getElementById('ds-name').value.trim();
+            if (!name) {
+                alert('Please enter a name before capturing');
+                return;
+            }
+            
+            cameraCanvas.width = cameraView.videoWidth;
+            cameraCanvas.height = cameraView.videoHeight;
+            
+            const context = cameraCanvas.getContext('2d');
+            context.drawImage(cameraView, 0, 0, cameraCanvas.width, cameraCanvas.height);
+            
+            const photoData = cameraCanvas.toDataURL('image/png');
+            capturedPhotos.push(photoData);
+            
+            const photoDiv = document.createElement('div');
+            photoDiv.className = 'captured-photo';
+            
+            const thumb = document.createElement('img');
+            thumb.src = photoData;
+            
+            const removeBtn = document.createElement('div');
+            removeBtn.className = 'remove-photo';
+            removeBtn.innerHTML = '&times;';
+            removeBtn.onclick = function() {
+                const index = capturedPhotos.indexOf(photoData);
+                if (index > -1) {
+                    capturedPhotos.splice(index, 1);
+                }
+                photoDiv.remove();
+            };
+            
+            photoDiv.appendChild(thumb);
+            photoDiv.appendChild(removeBtn);
+            capturedPhotosContainer.appendChild(photoDiv);
+            capturedPhotosContainer.style.display = 'flex';
+        });
+
+        saveBtn.addEventListener('click', async () => {
+            const name = document.getElementById('ds-name').value.trim();
+            const outEl = document.getElementById('ds-out');
+
+            if (!name) {
+                alert('Please enter a name before saving');
+                return;
+            }
+            
+            if (capturedPhotos.length === 0) {
+                alert('Please capture at least one photo before saving');
+                return;
+            }
+            
+            outEl.textContent = "Uploading dataset...";
+            
+            try {
+                const resp = await fetch('/api/dataset/create', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        name: name,
+                        images: capturedPhotos
+                    })
+                });
+                
+                const result = await resp.json();
+                outEl.textContent = JSON.stringify(result, null, 2);
+                
+                if (resp.ok) {
+                    document.getElementById('ds-name').value = '';
+                    capturedPhotos = [];
+                    capturedPhotosContainer.innerHTML = '';
+                    capturedPhotosContainer.style.display = 'none';
+                    
+                    if (stream) {
+                        stream.getTracks().forEach(track => track.stop());
+                        stream = null;
+                    }
+                    
+                    cameraView.style.display = 'none';
+                    enrollmentButtons.style.display = 'none';
+                    startCameraBtn.style.display = 'inline-flex';
+                }
+            } catch (error) {
+                outEl.textContent = `Error: ${error.message}`;
+            }
+        });
+
+        // ---------- Person Enrollment ----------
+        async function findUntrainedPersons() {
+            const outEl = document.getElementById('en-out');
+            const container = document.getElementById('untrained-persons-container');
+            
+            outEl.textContent = "Searching for untrained persons...";
+            container.innerHTML = '<div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> Scanning dataset...</div>';
+            
+            try {
+                const response = await fetch('/api/untrained-persons');
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.message || 'Failed to fetch untrained persons');
+                }
+                
+                const result = await response.json();
+                
+                if (result.status === "error") {
+                    throw new Error(result.message);
+                }
+                
+                if (result.untrained_persons.length === 0) {
+                    outEl.textContent = "All persons in dataset are already trained!";
+                    container.innerHTML = '<div class="info-message"><i class="fas fa-check-circle"></i> No untrained persons found.</div>';
+                    return;
+                }
+                
+                outEl.textContent = `Found ${result.untrained_persons.length} untrained persons`;
+                container.innerHTML = '';
+                
+                result.untrained_persons.forEach(person => {
+                    const personDiv = document.createElement('div');
+                    personDiv.className = 'untrained-person';
+                    
+                    const header = document.createElement('div');
+                    header.style.display = 'flex';
+                    header.style.alignItems = 'center';
+                    header.style.justifyContent = 'space-between';
+                    header.style.marginBottom = '1rem';
+                    
+                    const title = document.createElement('h3');
+                    title.textContent = person.name;
+                    title.style.fontSize = '1rem';
+                    
+                    const enrollBtn = document.createElement('button');
+                    enrollBtn.className = 'btn btn-primary btn-sm';
+                    enrollBtn.innerHTML = '<i class="fas fa-user-check"></i> Enroll';
+                    enrollBtn.onclick = () => enrollPerson(person.name, person.images);
+                    
+                    header.appendChild(title);
+                    header.appendChild(enrollBtn);
+                    
+                    const imagesDiv = document.createElement('div');
+                    imagesDiv.className = 'untrained-images';
+                    
+                    person.images.slice(0, 5).forEach(imgSrc => {
+                        const img = document.createElement('img');
+                        img.src = imgSrc;
+                        img.className = 'untrained-image';
+                        img.title = person.name;
+                        imagesDiv.appendChild(img);
+                    });
+                    
+                    personDiv.appendChild(header);
+                    personDiv.appendChild(imagesDiv);
+                    container.appendChild(personDiv);
+                });
+                
+            } catch (error) {
+                console.error("Error:", error);
+                outEl.textContent = `Error: ${error.message}`;
+                container.innerHTML = '<div class="error-message"><i class="fas fa-exclamation-triangle"></i> Failed to load untrained persons</div>';
+            }
+        }
+
+        async function enrollPerson(name, images) {
+            const outEl = document.getElementById('en-out');
+            outEl.textContent = `Enrolling ${name}...`;
+            
+            try {
+                const resp = await fetch('/api/enroll', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        name: name,
+                        images: images
+                    })
+                });
+                
+                const result = await resp.json();
+                outEl.textContent = JSON.stringify(result, null, 2);
+                
+                if (resp.ok) {
+                    findUntrainedPersons();
+                }
+            } catch (error) {
+                outEl.textContent = `Error: ${error.message}`;
+            }
+        }
+
+        // ---------- Real-time Recognition ----------
+        const startRecognitionBtn = document.getElementById('start-recognition-btn');
+        const stopRecognitionBtn = document.getElementById('stop-recognition-btn');
+        const recognitionView = document.getElementById('recognition-view');
+        const recognitionCanvas = document.getElementById('recognition-canvas');
+        const recognitionOverlay = document.getElementById('recognition-overlay');
+        const recognitionResultsContainer = document.getElementById('recognition-results-container');
+        
+        let recognitionStream = null;
+        let isRecognizing = false;
+
+        startRecognitionBtn.addEventListener('click', async () => {
+            try {
+                recognitionStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 },
+                        facingMode: 'user' 
+                    }, 
+                    audio: false 
+                });
+                recognitionView.srcObject = recognitionStream;
+                recognitionView.style.display = 'block';
+                recognitionOverlay.style.display = 'block';
+                startRecognitionBtn.style.display = 'none';
+                stopRecognitionBtn.style.display = 'inline-flex';
+                
+                recognitionCanvas.width = recognitionView.videoWidth;
+                recognitionCanvas.height = recognitionView.videoHeight;
+                
+                isRecognizing = true;
+                continuousRecognition();
+            } catch (err) {
+                console.error("Error accessing camera:", err);
+                alert("Could not access the camera. Please make sure you've granted camera permissions.");
+            }
+        });
+
+        stopRecognitionBtn.addEventListener('click', () => {
+            stopRecognition();
+        });
+
+        async function continuousRecognition() {
+            if (!isRecognizing) return;
+            
+            try {
+                recognitionCanvas.width = recognitionView.videoWidth;
+                recognitionCanvas.height = recognitionView.videoHeight;
+                
+                const context = recognitionCanvas.getContext('2d');
+                context.drawImage(recognitionView, 0, 0, recognitionCanvas.width, recognitionCanvas.height);
+                
+                const imageData = recognitionCanvas.toDataURL('image/jpeg', 0.8);
+                
+                const requestData = {
+                    image: imageData,
+                    threshold: 0.4
+                };
+                
+                const response = await fetch('/api/recognize', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                showRecognitionResult(result);
+                
+            } catch (error) {
+                console.error("Recognition error:", error);
+                document.getElementById('rec-out').textContent = `Error: ${error.message}`;
+                await new Promise(resolve => setTimeout(resolve, 500));
+            } finally {
+                if (isRecognizing) {
+                    requestAnimationFrame(continuousRecognition);
+                }
+            }
+        }
+
+        function showRecognitionResult(result) {
+            const outEl = document.getElementById('rec-out');
+            const overlay = document.getElementById('recognition-overlay');
+            const container = document.getElementById('recognition-results-container');
+            
+            outEl.innerHTML = '';
+            overlay.innerHTML = '';
+            container.innerHTML = '';
+            
+            if (result.status === "error") {
+                outEl.textContent = `Error: ${result.message}`;
+                return;
+            }
+            
+            result.recognitions.forEach(rec => {
+                if (rec.type === "employee") {
+                    const card = document.createElement('div');
+                    card.className = 'employee-card';
+                    
+                    card.innerHTML = `
+                        <div class="employee-info">
+                            <div class="employee-info-item">
+                                <div class="employee-info-label">Employee ID</div>
+                                <div class="employee-info-value">${rec.employee_id}</div>
+                            </div>
+                            <div class="employee-info-item">
+                                <div class="employee-info-label">Name</div>
+                                <div class="employee-info-value">${rec.name}</div>
+                            </div>
+                            <div class="employee-info-item">
+                                <div class="employee-info-label">Domain</div>
+                                <div class="employee-info-value">${rec.domain}</div>
+                            </div>
+                            <div class="employee-info-item">
+                                <div class="employee-info-label">Status</div>
+                                <span class="status-badge status-${rec.status}">${rec.status}</span>
+                            </div>
+                        </div>
+                        <div class="confidence-indicator">
+                            <span>Confidence:</span>
+                            <span>${(rec.confidence * 100).toFixed(1)}%</span>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: ${rec.confidence * 100}%"></div>
+                            </div>
+                        </div>
+                        <div class="timestamp" style="font-size:0.8rem;color:#6c757d;margin-top:0.5rem">
+                            ${new Date(rec.timestamp).toLocaleString()}
+                        </div>
+                    `;
+                    
+                    container.appendChild(card);
+                
+                    if (rec.bbox) {
+                        const box = document.createElement('div');
+                        box.style.position = 'absolute';
+                        box.style.left = `${rec.bbox[0]}px`;
+                        box.style.top = `${rec.bbox[1]}px`;
+                        box.style.width = `${rec.bbox[2] - rec.bbox[0]}px`;
+                        box.style.height = `${rec.bbox[3] - rec.bbox[1]}px`;
+                        box.style.border = '2px solid #1abc9c';
+                        box.style.borderRadius = '4px';
+                        box.style.pointerEvents = 'none';
+                        
+                        const label = document.createElement('div');
+                        label.style.position = 'absolute';
+                        label.style.bottom = '-25px';
+                        label.style.left = '0';
+                        label.style.background = 'rgba(26, 188, 156, 0.9)';
+                        label.style.color = 'white';
+                        label.style.padding = '2px 8px';
+                        label.style.borderRadius = '12px';
+                        label.style.fontSize = '12px';
+                        label.textContent = `${rec.name} (${rec.domain})`;
+                        
+                        box.appendChild(label);
+                        overlay.appendChild(box);
+                    }
+                } else {
+                    const card = document.createElement('div');
+                    card.className = 'employee-card unknown-person';
+                    card.innerHTML = `
+                        <h3>Unknown Person</h3>
+                        <div class="confidence-indicator">
+                            <span>Confidence:</span>
+                            <span>${(rec.confidence * 100).toFixed(1)}%</span>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: ${rec.confidence * 100}%"></div>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                    
+                    if (rec.bbox) {
+                        const box = document.createElement('div');
+                        box.style.position = 'absolute';
+                        box.style.left = `${rec.bbox[0]}px`;
+                        box.style.top = `${rec.bbox[1]}px`;
+                        box.style.width = `${rec.bbox[2] - rec.bbox[0]}px`;
+                        box.style.height = `${rec.bbox[3] - rec.bbox[1]}px`;
+                        box.style.border = '2px solid #e74c3c';
+                        box.style.borderRadius = '4px';
+                        box.style.pointerEvents = 'none';
+                        
+                        const label = document.createElement('div');
+                        label.style.position = 'absolute';
+                        label.style.bottom = '-25px';
+                        label.style.left = '0';
+                        label.style.background = 'rgba(231, 76, 60, 0.9)';
+                        label.style.color = 'white';
+                        label.style.padding = '2px 8px';
+                        label.style.borderRadius = '12px';
+                        label.style.fontSize = '12px';
+                        label.textContent = 'Unknown Person';
+                        
+                        box.appendChild(label);
+                        overlay.appendChild(box);
+                    }
+                }
+            });
+        }
+
+        function stopRecognition() {
+            isRecognizing = false;
+            
+            if (recognitionStream) {
+                recognitionStream.getTracks().forEach(track => track.stop());
+                recognitionStream = null;
+            }
+            
+            recognitionView.style.display = 'none';
+            recognitionOverlay.style.display = 'none';
+            recognitionOverlay.innerHTML = '';
+            stopRecognitionBtn.style.display = 'none';
+            startRecognitionBtn.style.display = 'inline-flex';
+        }
+
+        // ---------- Admin Panel Functions ----------
+        async function loadAdminStats() {
+            try {
+                const response = await fetch('/api/admin/stats');
+                if (!response.ok) {
+                    throw new Error('Failed to fetch admin stats');
+                }
+                
+                const stats = await response.json();
+                
+                document.getElementById('total-employees').textContent = stats.total_employees || 0;
+                document.getElementById('present-today').textContent = stats.present_today || 0;
+                document.getElementById('absent-today').textContent = stats.absent_today || 0;
+                document.getElementById('late-today').textContent = stats.late_today || 0;
+                
+                document.getElementById('last-system-check').textContent = 
+                    new Date().toLocaleString();
+            } catch (error) {
+                console.error("Error loading admin stats:", error);
+            }
+        }
+
+        function runSystemCheck() {
+            document.getElementById('last-system-check').textContent = 
+                "Running system check...";
+            
+            // Simulate system check
+            setTimeout(() => {
+                document.getElementById('last-system-check').textContent = 
+                    new Date().toLocaleString();
+                alert("System check completed successfully!");
+            }, 1500);
+        }
+
+        function addAdminUser() {
+            const username = document.getElementById('admin-username').value.trim();
+            const password = document.getElementById('admin-password').value;
+            const role = document.getElementById('admin-role').value;
+            const outEl = document.getElementById('admin-user-output');
+            
+            if (!username || !password) {
+                outEl.textContent = "Username and password are required";
+                return;
+            }
+            
+            outEl.textContent = "Adding user...";
+            
+            // Simulate API call
+            setTimeout(() => {
+                outEl.textContent = `User "${username}" added successfully with role "${role}"`;
+                document.getElementById('admin-username').value = '';
+                document.getElementById('admin-password').value = '';
+            }, 1000);
+        }
+
+        function loadSystemLogs() {
+            const logLevel = document.getElementById('log-level').value;
+            const outEl = document.getElementById('system-logs');
+            
+            outEl.textContent = "Loading system logs...";
+            
+            // Simulate loading logs
+            setTimeout(() => {
+                outEl.textContent = `System logs (${logLevel}):\n` +
+                    `[2023-11-15 10:30:15] INFO: System started\n` +
+                    `[2023-11-15 10:35:22] INFO: Employee John Doe checked in\n` +
+                    `[2023-11-15 11:02:45] WARNING: Camera connection lost, reconnecting...\n` +
+                    `[2023-11-15 11:02:47] INFO: Camera reconnected successfully\n` +
+                    `[2023-11-15 12:15:30] INFO: Attendance report generated\n`;
+            }, 1000);
+        }
+
+        // ---------- Settings Functions ----------
+        function saveRecognitionSettings() {
+            const threshold = document.getElementById('confidence-threshold').value;
+            const maxFaces = document.getElementById('max-faces').value;
+            const resolution = document.getElementById('camera-resolution').value;
+            
+            alert(`Recognition settings saved:\nThreshold: ${threshold}\nMax Faces: ${maxFaces}\nResolution: ${resolution}`);
+        }
+
+        function saveNotificationSettings() {
+            const emailNotifications = document.getElementById('email-notifications').checked;
+            const pushNotifications = document.getElementById('push-notifications').checked;
+            const email = document.getElementById('notification-email').value;
+            const lateThreshold = document.getElementById('late-threshold').value;
+            
+            alert(`Notification settings saved:\nEmail: ${emailNotifications}\nPush: ${pushNotifications}\nEmail Address: ${email}\nLate Threshold: ${lateThreshold} minutes`);
+        }
+
+        function createBackup() {
+            document.getElementById('data-management-output').textContent = "Creating backup...";
+            
+            // Simulate backup creation
+            setTimeout(() => {
+                document.getElementById('data-management-output').textContent = 
+                    "Backup created successfully! Backup file: attendance_backup_20231115.zip";
+            }, 2000);
+        }
+
+        function restoreBackup() {
+            document.getElementById('data-management-output').textContent = "Restoring backup...";
+            
+            // Simulate backup restoration
+            setTimeout(() => {
+                document.getElementById('data-management-output').textContent = 
+                    "Backup restored successfully! System will restart in 5 seconds.";
+            }, 2000);
+        }
+
+        function purgeOldData() {
+            const retention = document.getElementById('data-retention').value;
+            
+            if (confirm(`Are you sure you want to purge data older than ${retention} months? This action cannot be undone.`)) {
+                document.getElementById('data-management-output').textContent = "Purging old data...";
+                
+                // Simulate data purge
+                setTimeout(() => {
+                    document.getElementById('data-management-output').textContent = 
+                        `Data older than ${retention} months has been successfully purged.`;
+                }, 3000);
+            }
+        }
+
+        // ---------- Logout Function ----------
+        function logout() {
+            if (confirm("Are you sure you want to logout?")) {
+                // Simulate logout process
+                alert("You have been logged out successfully.");
+                // In a real application, you would redirect to login page
+                // window.location.href = "/login";
+            }
+        }
+
+        // Clean up when leaving page
+        window.addEventListener('beforeunload', () => {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+            if (recognitionStream) {
+                recognitionStream.getTracks().forEach(track => track.stop());
+            }
+            isRecognizing = false;
+        });
+    </script>
+</body>
+</html>
